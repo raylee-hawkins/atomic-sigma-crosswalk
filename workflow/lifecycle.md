@@ -18,7 +18,7 @@ Candidate Intake
 -> Evidence Capture
 -> Documentation
 -> Review and Merge
-```cls]
+```
 
 ---
 
