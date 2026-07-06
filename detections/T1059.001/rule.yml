@@ -54,6 +54,7 @@ notes: >
     network connection event sharing the same ProcessGuid within
     300 seconds. A standalone EID 1 match is classified as
     INVESTIGATE tier, not SIGNAL tier, in the Signal Proof pipeline.
+    The Sigma 'level' field reflects operational alert severity rather than standalone detection confidence. Full detection confidence requires correlation with Sysmon Event ID 3 using ProcessGuid.
     Repository-local validation remains pending. Translation notes
     comparing Splunk SPL and Sentinel KQL field mapping gaps are
     documented in notes.md.
