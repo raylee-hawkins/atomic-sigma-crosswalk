@@ -8,40 +8,57 @@ Provide a repeatable workflow for developing, translating, validating, and docum
 
 # Lifecycle
 
-```
-Candidate Intake
--> ATT&CK Mapping
--> Telemetry Analysis
--> Detection Design
--> Platform Translation
--> Validation
--> Evidence Capture
--> Documentation
--> Review and Merge
-```
+1. Candidate Intake
+2. ATT&CK Mapping
+3. Telemetry Analysis
+4. Detection Design
+5. Platform Translation
+6. Validation
+7. Evidence Capture
+8. Documentation
+9. Review and Merge
 
 ---
 
 ## Stage 1: Candidate Intake
 
 Purpose:
+
 Define the adversary behavior being investigated.
 
 Outputs:
+
 - Candidate identifier
-- ATT&CK mapping
 - Detection hypothesis
 - Expected behavior
 - References
 
 ---
 
-## Stage 2: Telemetry Analysis
+## Stage 2: ATT&CK Mapping
 
 Purpose:
+
+Map the candidate behavior to the MITRE ATT&CK framework before implementation begins.
+
+Outputs:
+
+- ATT&CK technique
+- ATT&CK sub-technique
+- ATT&CK tactic(s)
+- ATT&CK references
+- Detection coverage notes
+
+---
+
+## Stage 3: Telemetry Analysis
+
+Purpose:
+
 Determine whether required telemetry exists.
 
 Outputs:
+
 - Required event sources
 - Required fields
 - Correlation identifiers
@@ -50,12 +67,14 @@ Outputs:
 
 ---
 
-## Stage 3: Detection Design
+## Stage 4: Detection Design
 
 Purpose:
+
 Define detection logic and confidence boundaries.
 
 Outputs:
+
 - Primitive detection logic
 - Correlation logic
 - Assumptions
@@ -63,12 +82,14 @@ Outputs:
 
 ---
 
-## Stage 4: Platform Translation
+## Stage 5: Platform Translation
 
 Purpose:
+
 Implement equivalent logic across platforms.
 
 Outputs:
+
 - Sigma
 - Splunk SPL
 - Sentinel KQL
@@ -77,12 +98,14 @@ Outputs:
 
 ---
 
-## Stage 5: Validation
+## Stage 6: Validation
 
 Purpose:
+
 Measure expected versus observed behavior.
 
 Outputs:
+
 - Validation status
 - Expected events
 - Observed events
@@ -92,12 +115,14 @@ Outputs:
 
 ---
 
-## Stage 6: Evidence Capture
+## Stage 7: Evidence Capture
 
 Purpose:
+
 Provide evidence supporting detection claims.
 
 Outputs:
+
 - Query output
 - Redacted telemetry
 - Screenshots
@@ -106,12 +131,14 @@ Outputs:
 
 ---
 
-## Stage 7: Documentation
+## Stage 8: Documentation
 
 Purpose:
+
 Preserve implementation details and engineering decisions.
 
 Outputs:
+
 - Detection documentation
 - Telemetry documentation
 - Translation notes
@@ -119,12 +146,14 @@ Outputs:
 
 ---
 
-## Stage 8: Review and Merge
+## Stage 9: Review and Merge
 
 Purpose:
+
 Verify quality and maintain evidence boundaries.
 
 Outputs:
+
 - Peer review
 - Approved changes
 - Merge decision
@@ -132,7 +161,7 @@ Outputs:
 
 ---
 
-## Engineering Principles
+# Engineering Principles
 
 - Do not claim validation without evidence.
 - Separate detection logic from correlation logic.

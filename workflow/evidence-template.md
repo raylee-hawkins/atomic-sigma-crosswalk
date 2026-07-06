@@ -74,8 +74,7 @@ Relevant Fields:
 
 Not Validated
 Partially Validated
-Validated
-
+Validation Requirements Satisfied
 ---
 
 ## Supporting Notes

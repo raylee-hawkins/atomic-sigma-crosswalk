@@ -24,7 +24,7 @@ It should be updated whenever a new telemetry source, platform, or field mapping
 | Platform | Primary Source | Process Creation | Network Activity | Parent Process | Primary Timestamp | Preferred Join Field | Translation Status | Notes |
 |-----------|----------------|------------------|------------------|----------------|-------------------|----------------------|--------------------|-------|
 | Sigma | Generic abstraction | Depends on backend | Depends on backend | Depends on backend | Platform dependent | Platform dependent | Native | Vendor-neutral detection format. |
-| Sysmon | Event ID 1 / Event ID 3 | Yes | Yes | Yes | UtcTime | ProcessGuid | Complete | Primary telemetry source for Candidate #1. |
+| Sysmon | Event ID 1 / Event ID 3 | Yes | Yes | Yes | UtcTime | ProcessGuid | Reference | Primary telemetry source for Candidate #1. |
 | Splunk | Indexed Windows telemetry | Yes | Yes | Yes | _time | ProcessGuid | Draft | Field names depend on ingestion pipeline. |
 | Microsoft Sentinel | SysmonEvent or SecurityEvent | Yes | Yes | Yes | TimeGenerated | ProcessGuid | Draft | Table names depend on connector configuration. |
 

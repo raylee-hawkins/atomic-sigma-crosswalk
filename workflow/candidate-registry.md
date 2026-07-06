@@ -43,7 +43,7 @@ Backlog
 
 | Candidate | ATT&CK Technique | Detection Focus | Platforms | Validation | Owner(s) | Status |
 |------------|------------------|-----------------|-----------|------------|----------|--------|
-| Candidate #1 | T1059.001 | Encoded PowerShell → Outbound C2 Correlation | Sigma • Splunk • Sentinel | Partial | Bobby / Raylee | Review |
+| Candidate #1 | T1059.001 |  Encoded PowerShell Process Creation with C2 Correlation Context| Sigma • Splunk • Sentinel | Repo-local validation pending | Bobby / Raylee | In Review |
 | Candidate #2 | — | — | — | — | — | Backlog |
 | Candidate #3 | — | — | — | — | — | Backlog |
 | Candidate #4 | — | — | — | — | — | Backlog |

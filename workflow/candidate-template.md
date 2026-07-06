@@ -68,7 +68,7 @@ Out of Scope:
 
 - Required telemetry exists
 - Detection logic implemented
-- Validation completed
+- Validation requirements satisfied
 - Evidence captured
 - Documentation completed
 
