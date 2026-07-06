@@ -30,7 +30,7 @@ Raylee drafted an initial SPL translation with:
 
 Repository-local Splunk validation is pending.
 
-### Sentinel KQ
+### Sentinel KQL
 SysmonEvent table name may vary depending on connector configuration.
 Some environments ingest Sysmon via SecurityEvent table instead.
 

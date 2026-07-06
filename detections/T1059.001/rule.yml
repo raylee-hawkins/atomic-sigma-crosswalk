@@ -1,13 +1,12 @@
-title: Encoded PowerShell Execution with Outbound C2 Beacon
+title: Encoded PowerShell Process Creation with C2 Correlation Context
 id: 7f3a9c2e-1b4d-4e8f-a6c0-9d2e5f7b3a1c
 status: experimental
 description: >
     Detects the process-creation side of encoded PowerShell execution.
     Higher-confidence candidate handling expects correlation with a
     corresponding Sysmon EID 3 outbound network connection sharing the
-    same ProcessGuid within 300 seconds. Repository-local validation is
-    pending; collaborator reports prior validation in a controlled Atomic
-    Red Team lab corpus.
+    same ProcessGuid within 300 seconds. Repository-local validation remains pending. 
+    Collaborator reports controlled Atomic Red Team corpus coverage for the candidate behavior.
 references:
     - https://attack.mitre.org/techniques/T1059/001/
     - https://attack.mitre.org/techniques/T1071/001/
