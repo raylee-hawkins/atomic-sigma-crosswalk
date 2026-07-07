@@ -33,6 +33,7 @@ Backlog
 | Design | Detection logic being designed |
 | Translation | Sigma and platform translations in progress |
 | Validation | Validation activities underway |
+| Draft review | Draft candidate PR exists but is not ready for merge |
 | Review | Awaiting peer review |
 | Merged | Merged into main |
 | Archived | No longer actively maintained |
@@ -43,7 +44,7 @@ Backlog
 
 | Candidate | ATT&CK Technique | Detection Focus | Platforms | Validation | Owner(s) | Status |
 |------------|------------------|-----------------|-----------|------------|----------|--------|
-| Candidate #1 | T1059.001 |  Encoded PowerShell Process Creation with C2 Correlation Context| Sigma • Splunk • Sentinel | Repo-local validation pending | Bobby / Raylee | In Review |
+| Candidate #1 | T1059.001 | Encoded PowerShell Process Creation with C2 Correlation Context | Sigma • Splunk • Sentinel | Repo-local validation pending | Bobby / Raylee | Draft review |
 | Candidate #2 | — | — | — | — | — | Backlog |
 | Candidate #3 | — | — | — | — | — | Backlog |
 | Candidate #4 | — | — | — | — | — | Backlog |
