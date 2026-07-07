@@ -15,7 +15,7 @@ The purpose is to preserve a clear, reviewable translation workflow for one futu
 
 ## Proof Boundary
 
-This repo is scaffold-only until a collaborator provides a candidate and supporting telemetry context.
+This repo is scaffold-only until candidate content is merged with supporting public-safe review context.
 
 The repo does not claim:
 
@@ -31,7 +31,10 @@ No private, customer, or sensitive data belongs in this repository.
 
 ## Current Status
 
-Awaiting first ATT&CK / Atomic candidate from collaborator.
+Candidate 001 is in draft review. Repository-local validation remains pending.
+
+Open pull requests may contain draft Sigma, Splunk SPL, Microsoft Sentinel KQL, workflow, and validation-note updates for review.
+Those pull requests do not prove detection correctness, repo-local validation, Atomic execution by this repo, live Sentinel validation, Splunk production operation, runtime signal, SOC deployment, enterprise coverage, or production readiness.
 
 ## Documentation
 

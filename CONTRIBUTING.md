@@ -11,6 +11,7 @@ This repo uses a small public-safe contribution flow.
 * Keep claims tied to evidence.
 * Do not include private, customer, sensitive, or raw telemetry data.
 * Do not claim production coverage, live SOC validation, or working detections unless that evidence is present in the repo.
+* Treat collaborator lab notes as context only until public-safe repo-local evidence is added.
 
 ## Detection Content Rules
 

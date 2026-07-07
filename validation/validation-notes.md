@@ -2,31 +2,44 @@
 
 ## Candidate
 
-Pending collaborator-provided Atomic Red Team candidate and telemetry context.
+Candidate 001 covers T1059.001 encoded PowerShell process creation with a higher-confidence network correlation expectation.
 
 ## Telemetry Source
 
-Pending.
+Expected telemetry:
+
+- Sysmon Event ID 1 process creation
+- Sysmon Event ID 3 network connection
+- ProcessGuid as the primary correlation key between process and network events
+
+Observed repository-local telemetry:
+
+- Pending. No public-safe repo-local event evidence is currently present in `main`.
 
 ## Expected Behavior
 
-Pending.
+Process-only matches are expected to remain investigate tier.
+Matches correlated with Sysmon Event ID 3 network activity by ProcessGuid within the documented candidate window are expected to be higher-confidence signal candidates until validation evidence supports stronger wording.
 
 ## Observed Fields
 
-Pending.
+Pending. No observed repo-local fields are recorded in `main`.
 
 ## Sigma Mapping
 
-Pending.
+Draft candidate mapping is under review. Repository-local validation remains pending.
 
 ## Splunk Translation Notes
 
-Pending.
+Draft SPL translation is under review.
+Placeholder index, sourcetype, and field mappings must be replaced with local mappings before use.
+Repository-local Splunk validation remains pending.
 
 ## Sentinel Translation Notes
 
-Pending.
+Draft KQL translation is under review.
+Table and field names are connector-dependent assumptions until validated in a repository-local Sentinel context.
+Repository-local Sentinel validation remains pending.
 
 ## Validation Result
 
@@ -34,9 +47,29 @@ Pending. No validation has been completed or claimed.
 
 ## Known Limits
 
-Pending.
+- No repo-local validation is complete.
+- No Atomic execution by this repo is claimed.
+- No live Sentinel validation is claimed.
+- No Splunk production operation is claimed.
+- No runtime signal observed claim is made.
+- No production readiness is claimed.
+- No SOC deployment is claimed.
+- No enterprise coverage is claimed.
 
 ## Public-Safe Claim
 
-A public-safe repo skeleton was created for a future detection translation collaboration.
+Allowed:
+
+- A draft Candidate 001 branch contains Sigma, Splunk SPL, Sentinel KQL, and translation notes for review.
+
+Blocked:
+
+- repo-local validation complete
+- Atomic execution by this repo
+- live Sentinel validation
+- Splunk production operation
+- runtime signal observed
+- production readiness
+- SOC deployment
+- enterprise coverage
 
