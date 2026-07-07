@@ -30,6 +30,9 @@ Validation notes record what was reviewed, what evidence exists in the repo, and
 
 Candidate changes should move through a pull request. Claims must stay tied to the evidence included in the repo.
 
+Workflow and boundary hardening changes should land before candidate branches when they define the review structure or proof ceiling that the candidate must follow.
+After those changes land, candidate branches should rebase and preserve any expected-versus-observed telemetry split in `validation/validation-notes.md`.
+
 ## Merge
 
 Merge to `main` only after human review. No stage is complete until the related evidence is present and reviewed.

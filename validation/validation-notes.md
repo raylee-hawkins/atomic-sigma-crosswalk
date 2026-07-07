@@ -25,6 +25,8 @@ Matches correlated with Sysmon Event ID 3 network activity by ProcessGuid within
 
 Pending. No observed repo-local fields are recorded in `main`.
 
+Candidate branches that add detection artifacts should preserve this expected-versus-observed split when resolving validation-note conflicts.
+
 ## Sigma Mapping
 
 Draft candidate mapping is under review. Repository-local validation remains pending.
