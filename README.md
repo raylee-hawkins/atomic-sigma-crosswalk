@@ -6,7 +6,7 @@ Atomic Red Team-style telemetry -> Sigma rule -> Splunk SPL -> Microsoft Sentine
 
 ## Purpose
 
-The purpose is to preserve a clear, reviewable translation workflow for one future collaborator-provided candidate. It is not a production detection package and does not claim coverage of any enterprise environment.
+The purpose is to preserve a clear, reviewable translation workflow for the first collaborator-provided candidate. It is not a production detection package and does not claim coverage of any enterprise environment.
 
 ## Collaboration Roles
 
