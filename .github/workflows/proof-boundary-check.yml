@@ -1,0 +1,17 @@
+name: Proof Boundary Check
+
+on:
+  pull_request:
+  push:
+
+jobs:
+  validate-claims:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate public proof boundaries
+        run: python tools/validate_claims.py .
