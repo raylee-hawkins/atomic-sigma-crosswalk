@@ -31,7 +31,9 @@ No private, customer, or sensitive data belongs in this repository.
 
 ## Current Status
 
-Awaiting first ATT&CK / Atomic candidate from collaborator.
+An active candidate is currently under review.
+
+See `workflow/candidate-registry.md` for the authoritative candidate registry and review status.
 
 ## Documentation
 
