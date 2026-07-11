@@ -95,7 +95,3 @@ The candidate was merged before peer review.
 ## Extensibility
 
 Rules live in `docs/validator-spec.json`. Additions must cite a repository document, use an explicit ID, and distinguish automated textual checks from matters requiring human evidence review. The validator deliberately avoids validating detection logic, query syntax, field availability, or the truth of evidence.
-
-## Documented Conflict Requiring Human Review
-
-`README.md` and `LAB_SCOPE.md` describe the repository as awaiting its first candidate and asserting no ATT&CK ID or details, while `workflow/candidate-registry.md` records Candidate #1 with T1059.001 and status “In Review.” This validator does not decide which repository-status statement is authoritative.
