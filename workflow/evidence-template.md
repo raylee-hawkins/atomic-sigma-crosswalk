@@ -74,7 +74,10 @@ Relevant Fields:
 
 Not Validated
 Partially Validated
-Validation Requirements Satisfied
+Evidence-backed validation requirements satisfied for stated scope
+
+A validation decision must be supported by the evidence listed above. Completing this template does not satisfy validation by itself.
+
 ---
 
 ## Supporting Notes

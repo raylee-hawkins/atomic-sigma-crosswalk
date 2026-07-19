@@ -12,16 +12,6 @@ It does not:
 """
 from __future__ import annotations
 
-from pathlib import Path
-
-IMPLEMENTATION_SCOPE = (
-    "Deterministic textual validation only.",
-    "Does not determine evidence truth.",
-    "Does not validate detection logic.",
-    "Does not validate telemetry correctness.",
-    "Does not replace human review.",
-)
-
 import argparse
 import json
 import re
@@ -40,33 +30,153 @@ class Finding:
     text: str
 
 
-NEGATED = re.compile(r"\b(?:no|not|never|without|do not|does not|isn't|aren't|cannot|can't)\b", re.IGNORECASE)
-REFERENCE_CONTEXT = re.compile(r"\b(?:not allowed|do not claim|does not claim|must not contain|blocked wording|failing:|rule ids?|description|regex|recommended fix)\b", re.IGNORECASE)
-REFERENCE_SECTION = re.compile(r"^#{1,6}\s+.*(?:proof boundary|out of scope|required evidence before claims|not allowed|claim rules)", re.IGNORECASE)
+@dataclass(frozen=True)
+class Rule:
+    rule_id: str
+    category: str
+    severity: str
+    description: str
+    regex: re.Pattern[str] | None = None
+    heuristic: str | None = None
 
 
-def load_rules(root: Path) -> list[dict[str, str]]:
+MARKDOWN_SUFFIXES = {".md", ".markdown"}
+EXCLUDED_DIRECTORIES = {".git", ".tox", ".venv", "__pycache__", "venv"}
+REQUIRED_RULE_KEYS = {"rule_id", "category", "severity", "description"}
+ALLOWED_SEVERITIES = {"error", "warning"}
+NEGATED = re.compile(
+    r"\b(?:no|never|without|do not|does not|isn't|aren't|cannot|can't)\b|\bnot\b(?!\s+only\b)",
+    re.IGNORECASE,
+)
+CLAUSE_BOUNDARY = re.compile(
+    r"(?:[.!?;]\s+|\b(?:but|however|yet|although|though)\b[\s,:-]*)",
+    re.IGNORECASE,
+)
+REFERENCE_CONTEXT = re.compile(
+    r"\b(?:not allowed|do not claim|does not claim|must not contain|blocked wording|"
+    r"failing example|rule ids?|recommended fix)\b",
+    re.IGNORECASE,
+)
+HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
+REFERENCE_SECTION_TITLE = re.compile(
+    r"\b(?:proof boundary|out of scope|required evidence before claims|"
+    r"not allowed|blocked claims?|claim rules)\b",
+    re.IGNORECASE,
+)
+TELEMETRY_CONTRAST = re.compile(
+    r"\b(?:versus|vs\.?|separate|separately|distinct|distinguish|not|pending)\b",
+    re.IGNORECASE,
+)
+
+
+def parse_rule_spec(spec: object) -> list[Rule]:
+    if not isinstance(spec, dict):
+        raise ValueError("validator-spec.json must contain a JSON object.")
+
+    raw_rules = spec.get("rules")
+    if not isinstance(raw_rules, list) or not raw_rules:
+        raise ValueError("validator-spec.json must contain a non-empty 'rules' list.")
+
+    rules: list[Rule] = []
+    seen_rule_ids: set[str] = set()
+    for index, raw_rule in enumerate(raw_rules, start=1):
+        if not isinstance(raw_rule, dict):
+            raise ValueError(f"Rule {index} must be a JSON object.")
+
+        missing = REQUIRED_RULE_KEYS - raw_rule.keys()
+        if missing:
+            raise ValueError(
+                f"Rule {index} is missing required fields: {', '.join(sorted(missing))}."
+            )
+
+        values: dict[str, str] = {}
+        for key in REQUIRED_RULE_KEYS:
+            value = raw_rule[key]
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"Rule {index} field '{key}' must be a non-empty string.")
+            values[key] = value.strip()
+
+        rule_id = values["rule_id"]
+        if rule_id in seen_rule_ids:
+            raise ValueError(f"Duplicate rule_id: {rule_id}.")
+        seen_rule_ids.add(rule_id)
+
+        severity = values["severity"].lower()
+        if severity not in ALLOWED_SEVERITIES:
+            raise ValueError(
+                f"Rule {rule_id} has unsupported severity '{values['severity']}'."
+            )
+
+        regex_text = raw_rule.get("regex")
+        heuristic = raw_rule.get("heuristic")
+        if (regex_text is None) == (heuristic is None):
+            raise ValueError(
+                f"Rule {rule_id} must define exactly one of 'regex' or 'heuristic'."
+            )
+
+        compiled_regex: re.Pattern[str] | None = None
+        if regex_text is not None:
+            if not isinstance(regex_text, str) or not regex_text:
+                raise ValueError(f"Rule {rule_id} field 'regex' must be a non-empty string.")
+            try:
+                compiled_regex = re.compile(regex_text, re.IGNORECASE)
+            except re.error as error:
+                raise ValueError(f"Rule {rule_id} has an invalid regex: {error}.") from error
+
+        if heuristic is not None:
+            if not isinstance(heuristic, str) or not heuristic.strip():
+                raise ValueError(
+                    f"Rule {rule_id} field 'heuristic' must be a non-empty string."
+                )
+            if rule_id != "PBV006":
+                raise ValueError(f"Rule {rule_id} uses an unsupported heuristic.")
+
+        rules.append(
+            Rule(
+                rule_id=rule_id,
+                category=values["category"],
+                severity=severity,
+                description=values["description"],
+                regex=compiled_regex,
+                heuristic=heuristic.strip() if isinstance(heuristic, str) else None,
+            )
+        )
+
+    return rules
+
+
+def load_rules(root: Path) -> list[Rule]:
     spec_path = root / "docs" / "validator-spec.json"
     with spec_path.open(encoding="utf-8") as spec_file:
         spec = json.load(spec_file)
-    if "rules" not in spec:
-        raise ValueError("validator-spec.json does not contain a 'rules' section.")
-
-    return spec["rules"]
+    return parse_rule_spec(spec)
 
 
 def markdown_files(target: Path) -> list[Path]:
     if target.is_file():
-        return [target] if target.suffix.lower() in {".md", ".markdown"} else []
-    return sorted(path for path in target.rglob("*") if path.is_file() and path.suffix.lower() in {".md", ".markdown"} and ".git" not in path.parts)
+        return [target] if target.suffix.lower() in MARKDOWN_SUFFIXES else []
+    return sorted(
+        path
+        for path in target.rglob("*")
+        if path.is_file()
+        and path.suffix.lower() in MARKDOWN_SUFFIXES
+        and not EXCLUDED_DIRECTORIES.intersection(path.parts)
+    )
 
 
 def is_documentation_of_rule(path: Path, line: str) -> bool:
-    return path.name in {"proof-boundary-validator.md", "validator-spec.json", "public-safety.md"} or bool(REFERENCE_CONTEXT.search(line))
+    return path.name in {"proof-boundary-validator.md", "public-safety.md"} or bool(
+        REFERENCE_CONTEXT.search(line)
+    )
 
 
 def has_negation_before_match(line: str, start: int) -> bool:
-    return bool(NEGATED.search(line[:start]))
+    prefix = line[:start]
+    clause_start = 0
+    for boundary in CLAUSE_BOUNDARY.finditer(prefix):
+        clause_start = boundary.end()
+    return bool(NEGATED.search(prefix[clause_start:]))
+
 
 # PBV006 intentionally detects wording that conflates
 # expected telemetry with observed repository evidence.
@@ -76,52 +186,68 @@ def telemetry_violation(line: str) -> bool:
     lowered = line.lower()
     if "expected" not in lowered:
         return False
-    observed = any(term in lowered for term in ("observed", "recorded event", "runtime signal", "runtime event"))
-    contrast = "expected versus observed" in lowered or ("expected" in lowered and "observed" in lowered and any(word in lowered for word in ("not", "separate", "distinct", "versus")))
-    return observed and not contrast and "|" not in line
+    observed = any(
+        term in lowered
+        for term in ("observed", "recorded event", "runtime signal", "runtime event")
+    )
+    if not observed:
+        return False
 
-def validate_file(path: Path, rules: list[dict[str, str]]) -> list[Finding]:
+    stripped = line.strip()
+    if stripped.startswith("|") and stripped.endswith("|"):
+        cells = {cell.strip().lower() for cell in stripped.strip("|").split("|")}
+        if "expected" in cells and "observed" in cells:
+            return False
+
+    return not bool(TELEMETRY_CONTRAST.search(line))
+
+
+def validate_file(path: Path, rules: list[Rule]) -> list[Finding]:
     findings: list[Finding] = []
     seen: set[tuple[int, str]] = set()
-    in_reference_section = False
+    reference_level: int | None = None
 
     for line_number, line in enumerate(
         path.read_text(encoding="utf-8").splitlines(),
         start=1,
     ):
-        if line.startswith("#"):
-            in_reference_section = bool(REFERENCE_SECTION.search(line))
+        heading = HEADING.match(line)
+        if heading:
+            level = len(heading.group(1))
+            if reference_level is not None and level <= reference_level:
+                reference_level = None
+            if REFERENCE_SECTION_TITLE.search(heading.group(2)):
+                reference_level = level
 
-        if in_reference_section or is_documentation_of_rule(path, line):
+        if reference_level is not None or is_documentation_of_rule(path, line):
             continue
 
         for rule in rules:
-            if rule["rule_id"] == "PBV006":
+            if rule.rule_id == "PBV006":
                 if telemetry_violation(line):
-                    key = (line_number, rule["rule_id"])
+                    key = (line_number, rule.rule_id)
                     if key not in seen:
                         seen.add(key)
                         findings.append(
                             Finding(
                                 path,
                                 line_number,
-                                rule["rule_id"],
-                                rule["severity"],
-                                rule["description"],
+                                rule.rule_id,
+                                rule.severity,
+                                rule.description,
                                 line.strip(),
                             )
                         )
                 continue
 
-            regex = rule.get("regex")
-            if not regex:
+            if rule.regex is None:
                 continue
 
-            for match in re.finditer(regex, line, re.IGNORECASE):
+            for match in rule.regex.finditer(line):
                 if has_negation_before_match(line, match.start()):
                     continue
 
-                key = (line_number, rule["rule_id"])
+                key = (line_number, rule.rule_id)
                 if key in seen:
                     continue
 
@@ -130,14 +256,22 @@ def validate_file(path: Path, rules: list[dict[str, str]]) -> list[Finding]:
                     Finding(
                         path,
                         line_number,
-                        rule["rule_id"],
-                        rule["severity"],
-                        rule["description"],
+                        rule.rule_id,
+                        rule.severity,
+                        rule.description,
                         line.strip(),
                     )
                 )
 
     return findings
+
+
+def display_path(path: Path, root: Path) -> Path:
+    try:
+        return path.relative_to(root)
+    except ValueError:
+        return path
+
 
 def repository_root(target: Path) -> Path:
     start = target if target.is_dir() else target.parent
@@ -155,22 +289,37 @@ def main() -> int:
     if not target.exists():
         parser.error(f"Path does not exist: {target}")
     try:
-        rules = load_rules(repository_root(target))
-    except (FileNotFoundError, json.JSONDecodeError) as error:
+        root = repository_root(target)
+        rules = load_rules(root)
+    except (FileNotFoundError, OSError, ValueError, json.JSONDecodeError) as error:
         parser.error(str(error))
 
-    findings = [finding for file_path in markdown_files(target) for finding in validate_file(file_path, rules)]
+    files = markdown_files(target)
+    try:
+        findings = [
+            finding
+            for file_path in files
+            for finding in validate_file(file_path, rules)
+        ]
+    except (OSError, UnicodeError) as error:
+        print(f"Unable to scan Markdown: {error}", file=sys.stderr)
+        return 2
+
     for finding in findings:
-        print(f"{finding.path}:{finding.line}: {finding.severity.upper()} {finding.rule_id}: {finding.message}\n  {finding.text}")
+        print(
+            f"{display_path(finding.path, root)}:{finding.line}: "
+            f"{finding.severity.upper()} {finding.rule_id}: {finding.message}\n"
+            f"  {finding.text}"
+        )
     errors = sum(finding.severity == "error" for finding in findings)
-    warnings = len(findings) - errors
+    warnings = sum(finding.severity == "warning" for finding in findings)
     print(
         f"\nProof Boundary Validation Summary\n"
         f"---------------------------------\n"
-        f"Files scanned : {len(markdown_files(target))}\n"
+        f"Files scanned : {len(files)}\n"
         f"Errors        : {errors}\n"
         f"Warnings      : {warnings}\n"
-)
+    )
     return 1 if errors else 0
 
 

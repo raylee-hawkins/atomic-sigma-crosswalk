@@ -4,14 +4,20 @@ on:
   pull_request:
   push:
 
+permissions:
+  contents: read
+
 jobs:
   validate-claims:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Test proof-boundary validator
+        run: python -B -m unittest discover -s tools -p "test_*.py" -v
       - name: Validate public proof boundaries
-        run: python tools/validate_claims.py .
+        run: python -B tools/validate_claims.py .

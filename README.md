@@ -41,6 +41,18 @@ See `workflow/candidate-registry.md` for the authoritative candidate registry an
 * [Validation Plan](docs/validation-plan.md)
 * [Field Mapping](docs/field-mapping.md)
 * [Public Safety](docs/public-safety.md)
+* [Proof-Boundary Validator](docs/proof-boundary-validator.md)
+
+## Local Validation
+
+Run the deterministic validator regression suite and repository wording scan:
+
+~~~text
+python -B -m unittest discover -s tools -p "test_*.py" -v
+python -B tools/validate_claims.py .
+~~~
+
+These checks validate the wording guardrail and its regression contract. They do not establish detection correctness, telemetry availability, query correctness, runtime execution, or public-proof status.
 
 ## License
 

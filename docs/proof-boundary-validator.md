@@ -4,6 +4,8 @@
 
 The proof-boundary validator checks repository Markdown content for wording that exceeds this repository's documented evidence, validation, workflow, and public-safety boundaries. It is a wording guardrail: it does not establish that a detection is correct, that telemetry exists, or that validation occurred.
 
+Before scanning, the validator checks that every configured rule has a unique ID, a supported severity, required metadata, and exactly one valid regular expression or supported heuristic.
+
 ## Repository Invariants
 
 1. This is a public-safe, narrow collaboration lab, not a production detection package or enterprise-coverage claim.
@@ -53,7 +55,7 @@ Blocked wording includes production readiness, SOC deployment or live SOC valida
 | `PBV008` | public_safety | error | Blocks private, customer, raw-sensitive, secret, credential, internal-hostname, and unredacted public content. |
 | `PBV009` | field_mapping | warning | Flags hardcoded deployment assumptions unsupported by documented mappings. |
 | `PBV010` | workflow_sequence | error | Blocks review/merge claims that omit required evidence or human review. |
-| `PBV011` | public_claim | error | Blocks live Sentinel validation wording without evidence. |
+| `PBV011` | platform_claim | error | Blocks live Sentinel validation wording without evidence. |
 
 ## Rule Source Traceability
 
@@ -88,10 +90,31 @@ Failing:
 ```text
 This detection is production ready.
 Splunk production coverage is complete.
-Observed Sysmon telemetry confirms ProcessGuid correlation.
+Expected telemetry contains observed runtime events.
 The candidate was merged before peer review.
 ```
 
+## Run Locally
+
+From the repository root:
+
+~~~text
+python -B -m unittest discover -s tools -p "test_*.py" -v
+python -B tools/validate_claims.py .
+~~~
+
+The unit tests cover unsafe positive claims, clause-scoped negation, reference-section handling, expected-versus-observed telemetry wording, and malformed rule specifications. CI runs the tests before scanning repository Markdown.
+
+## Limits
+
+The validator:
+
+- scans Markdown wording only
+- does not inspect Sigma, SPL, or KQL semantics
+- does not authenticate evidence
+- does not establish that telemetry exists
+- does not replace technical or human review
+
 ## Extensibility
 
-Rules live in `docs/validator-spec.json`. Additions must cite a repository document, use an explicit ID, and distinguish automated textual checks from matters requiring human evidence review. The validator deliberately avoids validating detection logic, query syntax, field availability, or the truth of evidence.
+Rules live in `docs/validator-spec.json`. Additions must cite a repository document, use a unique explicit ID, use a supported severity, and distinguish automated textual checks from matters requiring human evidence review. The validator deliberately avoids validating detection logic, query syntax, field availability, or the truth of evidence.
