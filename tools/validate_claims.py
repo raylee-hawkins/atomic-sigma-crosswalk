@@ -45,16 +45,32 @@ EXCLUDED_DIRECTORIES = {".git", ".tox", ".venv", "__pycache__", "venv"}
 REQUIRED_RULE_KEYS = {"rule_id", "category", "severity", "description"}
 ALLOWED_SEVERITIES = {"error", "warning"}
 NEGATED = re.compile(
-    r"\b(?:no|never|without|do not|does not|isn't|aren't|cannot|can't)\b|\bnot\b(?!\s+only\b)",
+    r"(?:\b(?:no|never|isn't|aren't|cannot|can't)\b|"
+    r"\b(?:do|does|did)\s+not\b|\bnot\b(?!\s+only\b))"
+    r"(?:\s+\S+){0,4}\s*$",
     re.IGNORECASE,
 )
 CLAUSE_BOUNDARY = re.compile(
-    r"(?:[.!?;]\s+|\b(?:but|however|yet|although|though)\b[\s,:-]*)",
+    r"(?:[.!?;,:]\s*|\b(?:and|or|but|however|yet|although|though)\b[\s,:-]*)",
+    re.IGNORECASE,
+)
+REFERENCE_SCOPE_BOUNDARY = re.compile(
+    r"(?:[.!?;,]\s*|\b(?:and|or|but|however|yet|although|though)\b[\s,:-]*)",
+    re.IGNORECASE,
+)
+WITHOUT_SCOPE_BOUNDARY = re.compile(
+    r"(?:[.!?;]\s*|\b(?:but|however|yet|although|though)\b[\s,:-]*)",
     re.IGNORECASE,
 )
 REFERENCE_CONTEXT = re.compile(
-    r"\b(?:not allowed|do not claim|does not claim|must not contain|blocked wording|"
-    r"failing example|rule ids?|recommended fix)\b",
+    r"\b(?:not allowed|must not contain|blocked wording|failing example|"
+    r"rule ids?|recommended fix)\b[\s:—-]*(?:\S+\s+){0,4}$",
+    re.IGNORECASE,
+)
+WITHOUT_GOVERNING_MATCH = re.compile(
+    r"(?:\bwithout(?:\s+any)?\s*$|"
+    r"\bwithout\s+(?:including|containing|exposing|publishing|revealing|"
+    r"storing|recording|using)\b[^.!?;]*$)",
     re.IGNORECASE,
 )
 HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
@@ -164,18 +180,33 @@ def markdown_files(target: Path) -> list[Path]:
     )
 
 
-def is_documentation_of_rule(path: Path, line: str) -> bool:
-    return path.name in {"proof-boundary-validator.md", "public-safety.md"} or bool(
-        REFERENCE_CONTEXT.search(line)
-    )
+def is_documentation_of_rule(path: Path) -> bool:
+    return path.name in {"proof-boundary-validator.md", "public-safety.md"}
+
+
+def prefix_since_boundary(
+    line: str, start: int, boundary_pattern: re.Pattern[str]
+) -> str:
+    prefix = line[:start]
+    clause_start = 0
+    for boundary in boundary_pattern.finditer(prefix):
+        clause_start = boundary.end()
+    return prefix[clause_start:]
 
 
 def has_negation_before_match(line: str, start: int) -> bool:
     prefix = line[:start]
-    clause_start = 0
-    for boundary in CLAUSE_BOUNDARY.finditer(prefix):
-        clause_start = boundary.end()
-    return bool(NEGATED.search(prefix[clause_start:]))
+    local_prefix = prefix_since_boundary(line, start, CLAUSE_BOUNDARY)
+    without_prefix = prefix_since_boundary(line, start, WITHOUT_SCOPE_BOUNDARY)
+    return bool(
+        NEGATED.search(local_prefix)
+        or WITHOUT_GOVERNING_MATCH.search(without_prefix)
+    )
+
+
+def has_reference_context_before_match(line: str, start: int) -> bool:
+    local_prefix = prefix_since_boundary(line, start, REFERENCE_SCOPE_BOUNDARY)
+    return bool(REFERENCE_CONTEXT.search(local_prefix))
 
 
 # PBV006 intentionally detects wording that conflates
@@ -219,7 +250,7 @@ def validate_file(path: Path, rules: list[Rule]) -> list[Finding]:
             if REFERENCE_SECTION_TITLE.search(heading.group(2)):
                 reference_level = level
 
-        if reference_level is not None or is_documentation_of_rule(path, line):
+        if reference_level is not None or is_documentation_of_rule(path):
             continue
 
         for rule in rules:
@@ -244,7 +275,9 @@ def validate_file(path: Path, rules: list[Rule]) -> list[Finding]:
                 continue
 
             for match in rule.regex.finditer(line):
-                if has_negation_before_match(line, match.start()):
+                if has_negation_before_match(
+                    line, match.start()
+                ) or has_reference_context_before_match(line, match.start()):
                     continue
 
                 key = (line_number, rule.rule_id)

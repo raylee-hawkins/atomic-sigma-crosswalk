@@ -67,6 +67,36 @@ class NegationScopeTests(unittest.TestCase):
         )
         self.assertEqual(1, len(findings))
 
+    def test_unrelated_negation_joined_by_and_does_not_hide_claim(self) -> None:
+        findings = findings_for(
+            "No validation evidence exists, and this detection is production ready.",
+            self.rule,
+        )
+        self.assertEqual(1, len(findings))
+
+    def test_without_evidence_does_not_hide_claim(self) -> None:
+        findings = findings_for(
+            "Without evidence, this detection is production ready.",
+            self.rule,
+        )
+        self.assertEqual(1, len(findings))
+
+    def test_reference_wording_does_not_exempt_separate_claim(self) -> None:
+        findings = findings_for(
+            "This repo does not claim live validation, but this detection is production ready.",
+            self.rule,
+        )
+        self.assertEqual(1, len(findings))
+
+    def test_negation_that_governs_claim_is_allowed(self) -> None:
+        self.assertEqual(
+            [],
+            findings_for(
+                "This repo does not claim this detection is production ready.",
+                self.rule,
+            ),
+        )
+
     def test_not_only_is_not_treated_as_negation(self) -> None:
         findings = findings_for(
             "This detection is not only production ready but broadly deployable.",
@@ -74,8 +104,37 @@ class NegationScopeTests(unittest.TestCase):
         )
         self.assertEqual(1, len(findings))
 
+    def test_without_including_governs_sensitive_material(self) -> None:
+        rule = regex_rule(r"\bprivate data\b", rule_id="PBV008")
+        self.assertEqual(
+            [],
+            findings_for(
+                "The workflow is documented without including private data.",
+                rule,
+            ),
+        )
+
+    def test_without_including_does_not_reach_across_but_clause(self) -> None:
+        findings = findings_for(
+            "The note omits data without including secrets, but it is production ready.",
+            self.rule,
+        )
+        self.assertEqual(1, len(findings))
+
 
 class ReferenceSectionTests(unittest.TestCase):
+    def test_nearby_reference_label_is_ignored(self) -> None:
+        rule = regex_rule(r"\bproduction[- ]ready\b")
+        self.assertEqual([], findings_for("Not allowed: production ready.", rule))
+
+    def test_unrelated_reference_label_does_not_hide_later_claim(self) -> None:
+        rule = regex_rule(r"\bproduction[- ]ready\b")
+        findings = findings_for(
+            "Blocked wording, but this detection is production ready.",
+            rule,
+        )
+        self.assertEqual(1, len(findings))
+
     def test_nested_reference_content_is_ignored_until_peer_heading(self) -> None:
         rule = regex_rule(r"\bproduction[- ]ready\b")
         text = (
