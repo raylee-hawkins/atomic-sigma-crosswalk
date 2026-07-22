@@ -66,12 +66,12 @@ Allowed:
 
 Blocked:
 
-- repo-local validation complete
-- Atomic execution by this repo
-- live Sentinel validation
-- Splunk production operation
-- runtime signal observed
-- production readiness
-- SOC deployment
-- enterprise coverage
+- No repo-local validation is complete.
+- No Atomic execution by this repo is claimed.
+- No live Sentinel validation is claimed.
+- No Splunk production operation is claimed.
+- No runtime signal is claimed as observed.
+- No production readiness is claimed.
+- No SOC deployment is claimed.
+- No enterprise coverage is claimed.
 
