@@ -16,7 +16,8 @@ Define what must be true before this repo claims a detection translation is comp
 
 ## Current Status
 
-Level 1 pending collaborator contribution.
+`main` remains a public-safe scaffold.
+Candidate 001 draft review is active in the open candidate pull request, but repository-local validation evidence remains pending.
 
 ## Required Evidence Before Claims
 

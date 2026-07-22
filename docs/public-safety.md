@@ -14,8 +14,12 @@ This repo is public and must not contain:
 
 ## Claim Rules
 
-Allowed current claim:
-A public personal GitHub repo exists for a public-safe detection translation collaboration.
+Allowed current claims:
+
+* A public personal GitHub repo exists for a public-safe detection translation collaboration.
+* Candidate 001 draft artifacts may exist for review.
+* Expected telemetry and field mappings may be documented as assumptions.
+* Collaborator lab notes may be referenced as context when they are clearly separated from repo-local proof.
 
 Not allowed yet:
 
@@ -25,6 +29,7 @@ Not allowed yet:
 * Splunk detection works
 * Sentinel detection works
 * Sigma rule is correct
+* runtime signal observed
 * production readiness
 * SOC deployment
 * enterprise coverage

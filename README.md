@@ -6,7 +6,7 @@ Atomic Red Team-style telemetry -> Sigma rule -> Splunk SPL -> Microsoft Sentine
 
 ## Purpose
 
-The purpose is to preserve a clear, reviewable translation workflow for one future collaborator-provided candidate. It is not a production detection package and does not claim coverage of any enterprise environment.
+The purpose is to preserve a clear, reviewable translation workflow for the first collaborator-provided candidate. It is not a production detection package and does not claim coverage of any enterprise environment.
 
 ## Collaboration Roles
 
@@ -15,7 +15,7 @@ The purpose is to preserve a clear, reviewable translation workflow for one futu
 
 ## Proof Boundary
 
-This repo is scaffold-only until a collaborator provides a candidate and supporting telemetry context.
+This repo is scaffold-only until candidate content is merged with supporting public-safe review context.
 
 The repo does not claim:
 
@@ -31,9 +31,19 @@ No private, customer, or sensitive data belongs in this repository.
 
 ## Current Status
 
-An active candidate is currently under review.
+Candidate 001 is in draft review. Repository-local validation remains pending.
 
 See `workflow/candidate-registry.md` for the authoritative candidate registry and review status.
+
+Open pull requests may contain draft Sigma, Splunk SPL, Microsoft Sentinel KQL, workflow, and validation-note updates for review.
+Those pull requests are review material only.
+No detection correctness or repo-local validation is proven.
+No Atomic execution by this repo is claimed.
+No live Sentinel validation is claimed.
+No Splunk production operation or runtime signal is claimed.
+No SOC deployment is claimed.
+No enterprise coverage is claimed.
+No production readiness is claimed.
 
 ## Documentation
 

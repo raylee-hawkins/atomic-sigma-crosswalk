@@ -2,7 +2,8 @@
 
 ## Candidate Context
 
-T1059.001 PowerShell encoded command execution followed by outbound network connection in a controlled lab context.
+T1059.001 PowerShell encoded command execution followed by outbound network connection in collaborator-provided lab context.
+That context is a field-mapping input, not repo-local proof of validation or runtime signal.
 
 Technique: T1059.001 PowerShell
 
@@ -42,6 +43,8 @@ Fields to map later:
 ## Translation Notes
 
 Do not hardcode index, sourcetype, table names, or lab IPs until repo evidence supports them.
+
+Document platform field names as assumptions until public-safe repo-local evidence confirms the mapping.
 
 ## Open Questions
 
