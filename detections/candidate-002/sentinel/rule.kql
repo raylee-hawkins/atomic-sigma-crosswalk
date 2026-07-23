@@ -1,0 +1,53 @@
+/*
+Title: Suspicious Scheduled Task Creation Executing PowerShell
+Technique: T1053.005 – Scheduled Task
+Author: Bobby Okafor
+Date: 2026-07-22
+Status: Experimental
+
+Translation source:
+Sigma detection:
+Suspicious Scheduled Task Creation Executing PowerShell
+
+Validation context:
+Repository translation created.
+Repository-local validation remains pending.
+
+Translation note:
+Implements the Sigma process creation detection using Microsoft Sentinel
+process creation telemetry. Platform-specific syntax changes preserve
+the intended detection behavior.
+
+Performance note:
+Uses string matching operators to preserve the Sigma detection logic.
+Repository performance characteristics have not been benchmarked.
+
+Fidelity note:
+Represents the process creation scope of the Sigma rule only.
+Additional telemetry correlation is outside the scope of this translation.
+*/
+
+SysmonEvent
+| where EventID == 1
+| where Image endswith @"\schtasks.exe"
+| where CommandLine has "/create"
+| where CommandLine has_any ("powershell", "pwsh")
+| where
+    CommandLine has_any (
+        "-enc",
+        "-encodedcommand",
+        "-nop",
+        "-noprofile",
+        "-w hidden",
+        "-windowstyle hidden"
+    )
+| project
+    TimeGenerated,
+    Computer,
+    User,
+    ProcessGuid,
+    ProcessId,
+    Image,
+    CommandLine,
+    ParentImage,
+    ParentCommandLine

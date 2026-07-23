@@ -1,0 +1,78 @@
+title: Suspicious Scheduled Task Creation Executing PowerShell
+id: 9c4dfef6-52d4-4d62-9b85-6a2e0d0f56c9
+status: experimental
+description: >
+  Detects process creation where schtasks.exe is used to create a scheduled
+  task configured to execute PowerShell with command line characteristics
+  commonly associated with suspicious execution.
+references:
+  - https://attack.mitre.org/techniques/T1053/005/
+author: Bobby Okafor
+date: 2026/07/22
+tags:
+  - attack.execution
+  - attack.persistence
+  - attack.t1053.005
+  - attack.t1059.001
+
+logsource:
+  product: windows
+  category: process_creation
+
+detection:
+  selection_process:
+    Image|endswith: '\schtasks.exe'
+
+  selection_create:
+    CommandLine|contains: '/create'
+
+  selection_powershell:
+    CommandLine|contains:
+      - 'powershell'
+      - 'pwsh'
+
+  selection_encoded:
+    CommandLine|contains:
+      - '-enc'
+      - '-encodedcommand'
+
+  selection_nop:
+    CommandLine|contains:
+      - '-nop'
+      - '-noprofile'
+
+  selection_hidden:
+    CommandLine|contains:
+      - '-w hidden'
+      - '-windowstyle hidden'
+
+  condition: >
+    selection_process and
+    selection_create and
+    selection_powershell and
+    (1 of selection_encoded, selection_nop, selection_hidden)
+
+falsepositives:
+  - Administrative automation using schtasks.exe and PowerShell
+  - Enterprise software deployment
+  - System management and maintenance scripts
+
+level: medium
+
+fields:
+  - UtcTime
+  - Image
+  - CommandLine
+  - ParentImage
+  - ParentCommandLine
+  - User
+  - ProcessGuid
+  - ProcessId
+  - Computer
+
+notes:
+  - Detects process creation associated with scheduled task creation using PowerShell.
+  - This Sigma rule is intentionally limited to process creation telemetry.
+  - Correlation with additional telemetry, such as scheduled task registration or subsequent process and network activity, is outside the scope of this artifact.
+  - Platform specific implementations may extend this logic using additional telemetry where supported.
+  - Repository local validation for this candidate remains pending.
